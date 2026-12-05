@@ -12,20 +12,21 @@ HOP = "17dcacfae0a01e5b8ce16b035c2fa9cbc4971d89"
 RHWP = "981ce66b4183b13c1a3b5907e04a8969c8c42034"
 OUT = ROOT / "dist" / "studio"
 
-def archive(repo, revision, files, dest):
+def archive(repo, tree, dest, prefix=""):
     dest.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryFile() as bundle:
-        subprocess.run(["git", "-C", repo, "archive", revision, *files], check=True, stdout=bundle)
+        subprocess.run(["git", "-C", repo, "archive", f"--prefix={prefix}", tree], check=True, stdout=bundle)
         bundle.seek(0)
         with tarfile.open(fileobj=bundle) as tar:
             tar.extractall(dest, filter="data")
 
 def frontend(hop, rhwp, checkout):
-    archive(hop, HOP, [], checkout)
+    archive(hop, HOP, checkout)
     submodule = subprocess.check_output(["git", "-C", hop, "ls-tree", HOP, "third_party/rhwp"], text=True)
     if RHWP not in submodule:
         raise ValueError("HOP's pinned rhwp submodule does not match")
-    archive(rhwp, RHWP, ["rhwp-studio", "rhwp-shared", "assets/fonts"], checkout / "third_party/rhwp")
+    for folder in ["rhwp-studio", "rhwp-shared", "assets/fonts"]:
+        archive(rhwp, f"{RHWP}:{folder}", checkout / "third_party/rhwp", prefix=folder + "/")
     studio = checkout / "apps/studio-host"
     source = studio / "src/main.ts"
     text = source.read_text()
