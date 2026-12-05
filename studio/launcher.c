@@ -9,6 +9,14 @@
 #include <string.h>
 #include <wchar.h>
 
+/* The Thumb-2 V8 baseline compiler traps while laying out even a one-page
+   HWP. The optimizing compiler renders and edits the same document. */
+#ifdef HOP_THUMB2_RUNTIME
+#define HOP_WASM_OPTIONS L"--js-flags=--no-liftoff "
+#else
+#define HOP_WASM_OPTIONS L""
+#endif
+
 typedef struct {
     const char *path, *mime;
     int id;
@@ -221,6 +229,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR args, int show) {
     if (FAILED(StringCchPrintfW(cmd, ARRAYSIZE(cmd),
                                 L"\"%ls\" --no-first-run --no-default-browser-check "
                                 L"--disable-background-mode --disable-venetium-update-check "
+                                HOP_WASM_OPTIONS
                                 L"--user-data-dir=\"%ls\\HOP Studio RT\\Profile-%u\" "
                                 L"--app=\"http://127.0.0.1:%u/%ls%ls\"",
                                 exe, local, port, port, *token ? L"#open=" : L"", token)))

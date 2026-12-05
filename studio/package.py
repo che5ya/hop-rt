@@ -37,7 +37,8 @@ def package(target, cache):
         with zipfile.ZipFile(archive) as z:
             z.extractall(payload)
         (payload / name).rename(payload / "runtime")
-        shutil.copy(OUT/"HOP.exe", payload)
+        host = "HOP-thumb2.exe" if target == "windows-rt81" else "HOP.exe"
+        shutil.copy(OUT/host, payload/"HOP.exe")
         shutil.copytree(OUT/"notices", payload/"notices")
         for file in ["LICENSE.txt", "NOTICES.md"]:
             dest = payload/"notices"/("Venetium-" + file)

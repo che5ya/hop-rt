@@ -57,12 +57,14 @@ def compile_host(site, work):
     (work / "studio-assets.h").write_text("static const Asset assets[] = {\n" + "\n".join(rows) + "\n};\n")
     (work / "studio.rc").write_text("\n".join(rc) + "\n")
     subprocess.run(["armv7-w64-mingw32-windres", work/"studio.rc", "-O", "coff", "-o", work/"studio.o"], check=True)
-    subprocess.run(["armv7-w64-mingw32-clang", "-std=c11", "-Wall", "-Wextra", "-Werror", "-Os",
+    compiler = ["armv7-w64-mingw32-clang", "-std=c11", "-Wall", "-Wextra", "-Werror", "-Os",
                     "-municode", "-mwindows", "-D_WIN32_WINNT=0x0603", "-I", work,
                     "-Wl,--major-os-version,6,--minor-os-version,3,--major-subsystem-version,6,--minor-subsystem-version,3",
                     ROOT/"studio/launcher.c", work/"studio.o", "-lws2_32", "-lshell32", "-lole32",
-                    "-s", "-o", OUT/"HOP.exe"], check=True)
-    subprocess.run(["python3", ROOT/"scripts/verify-pe.py", OUT/"HOP.exe"],check=True)
+                    "-s"]
+    for name, flags in [("HOP.exe", []), ("HOP-thumb2.exe", ["-DHOP_THUMB2_RUNTIME"])]:
+        subprocess.run([*compiler, *flags, "-o", OUT/name], check=True)
+        subprocess.run(["python3", ROOT/"scripts/verify-pe.py", OUT/name], check=True)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

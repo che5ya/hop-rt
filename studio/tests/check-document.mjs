@@ -18,6 +18,9 @@ function check(document) {
   assert.deepEqual(dimensions, { rowCount: 2, colCount: 2, cellCount: 4 });
   const style = JSON.parse(document.getCellCharPropertiesAt(sec, parentPara, ctrlIdx, cellIdx, cellPara, 0));
   assert.equal(style.bold, true);
+  const page = JSON.parse(document.getPageLayerTree(0));
+  assert.ok(page.root.children.length > 0);
+  assert.ok(page.textSources.some(source => source.text.includes('서피스 표 편집')));
   assert.match(document.renderPageSvg(0), /<svg\b/);
   return [sec, parentPara, ctrlIdx];
 }

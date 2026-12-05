@@ -6,10 +6,10 @@ Surface RT에서 golbin/HOP 0.5.6의 문서 편집기를 실행하기 위한 ARM
 
 | 설치된 운영 체제 | 서명 없는 ARM32 설치 프로그램 |
 | --- | --- |
-| Surface RT · Windows RT 8.1 | [Windows RT 8.1용 EXE 다운로드](https://github.com/che5ya/hop-rt/releases/download/v0.5.6-rt.1/HOP-Studio-0.5.6-windows-rt81-arm32-Setup.exe) |
-| Windows 10 IoT Enterprise ARM32 빌드 15035 | [Windows 10 빌드 15035용 EXE 다운로드](https://github.com/che5ya/hop-rt/releases/download/v0.5.6-rt.1/HOP-Studio-0.5.6-windows-15035-arm32-Setup.exe) |
+| Surface RT · Windows RT 8.1 | [Windows RT 8.1용 EXE 다운로드](https://github.com/che5ya/hop-rt/releases/download/v0.5.6-rt.2/HOP-Studio-0.5.6-windows-rt81-arm32-Setup.exe) |
+| Windows 10 IoT Enterprise ARM32 빌드 15035 | [Windows 10 빌드 15035용 EXE 다운로드](https://github.com/che5ya/hop-rt/releases/download/v0.5.6-rt.2/HOP-Studio-0.5.6-windows-15035-arm32-Setup.exe) |
 
-각 설치 파일은 약 180 MiB이며 현재 사용자의 계정에 설치됩니다. 서명 없는 ARM32 데스크톱 앱을 실행할 수 있는 기기가 필요합니다. 설치 후 **시작 → HOP Studio RT**를 선택하세요. 앞선 Win32 미리보기와 함께 설치할 수 있습니다. [릴리스 설명과 체크섬](https://github.com/che5ya/hop-rt/releases/tag/v0.5.6-rt.1)
+각 설치 파일은 약 180 MiB이며 현재 사용자의 계정에 설치됩니다. 서명 없는 ARM32 데스크톱 앱을 실행할 수 있는 기기가 필요합니다. 설치 후 **시작 → HOP Studio RT**를 선택하세요. 사진 속 **HOP RT** 미리보기와 함께 설치할 수 있습니다. **HOP Studio RT rt.1**을 이미 설치한 경우에만 제어판에서 해당 버전을 제거한 뒤 rt.2를 설치하세요. [릴리스 설명과 체크섬](https://github.com/che5ya/hop-rt/releases/tag/v0.5.6-rt.2)
 
 **문서 열기**로 HWP/HWPX 파일을 열거나 **새 문서**를 선택하면 페이지 위에서 바로 편집할 수 있습니다. 아래는 이번 설치 파일에 담은 Studio에서 표를 넣고 굵게 서식을 적용한 뒤 저장한 HWP를 다시 연 화면입니다. Linux 데스크톱 Chromium에서 촬영했습니다.
 
@@ -27,7 +27,7 @@ Surface RT에서 golbin/HOP 0.5.6의 문서 편집기를 실행하기 위한 ARM
 - 배포본과 동일한 Studio에서 표 도구로 2×2 표를 만들고 첫 셀에 한글을 입력해 굵게 적용했습니다. HWP 저장 후 다시 열기와 PDF 출력 대화상자 열기를 데스크톱 Chromium에서 확인했습니다.
 - ARMv7 가상 머신의 Linux용 V8에서 배포본의 rhwp Wasm으로 같은 문서를 읽고, 다른 셀도 편집해 HWP와 HWPX로 저장했습니다. 두 파일을 다시 읽어 표 크기, 셀 위치, 한글, 굵게 속성과 페이지 SVG 생성을 확인했습니다.
 - ARM32 Wine에서 두 EXE 설치 프로그램이 모두 종료 코드 0으로 완료됐습니다. 각각 설치된 HOP와 OS별 런타임 해시를 확인했고, RT 8.1용 설치 후 탐색기의 연결 명령도 확인했습니다. 두 EXE 모두 ARMNT/PE32 GUI이며 서명이 없습니다.
-- ARM32 Wine에서는 기본 설정의 GPU 프로세스 시작이 실패했습니다. 진단용 단일 프로세스 모드에서는 함께 배포한 Windows ARM32용 Venetium이 원본 HOP 시작 화면을 표시했습니다. [ARM32 Wine 진단 화면](docs/hop-studio-arm32-wine.png) Surface RT 8.1과 15035 실기기에서 이 릴리스의 창 표시, 터치, 한글 IME 조합, 대용량 문서, 실제 인쇄는 검증이 남아 있습니다. 앞선 Win32 미리보기의 실기기 결과는 이 릴리스와 별개입니다.
+- ARM32 Wine에서는 기본 설정의 GPU 프로세스 시작이 실패했습니다. RT 8.1용은 rt.2에서 V8의 최적화 WebAssembly 컴파일러를 사용합니다. ARM32 Wine의 단일 프로세스 진단 모드에서 RT 8.1용 Venetium과 원본 엔진으로 HWP 표를 읽고 페이지의 레이아웃, SVG, 캔버스를 생성했습니다. 두 번째 셀을 편집하고 저장한 HWP를 다시 읽어 셀의 내용을 확인했습니다. [ARM32 Wine 진단 화면](docs/hop-studio-arm32-wine.png) Surface RT 8.1과 15035 실기기에서 이 릴리스의 창 표시, 터치, 한글 IME 조합, 대용량 문서, 실제 인쇄는 검증이 남아 있습니다. 앞선 Win32 미리보기의 실기기 결과는 이 릴리스와 별개입니다.
 
 ## 빌드
 

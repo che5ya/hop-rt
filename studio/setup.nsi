@@ -30,7 +30,7 @@ Section
   Rename "$0" "$INSTDIR"
   IfErrors rollback
   WriteRegStr HKCU "${REMOVE}" "DisplayName" "HOP Studio RT (ARM32)"
-  WriteRegStr HKCU "${REMOVE}" "DisplayVersion" "0.5.6-rt.1"
+  WriteRegStr HKCU "${REMOVE}" "DisplayVersion" "0.5.6-rt.2"
   WriteRegStr HKCU "${REMOVE}" "DisplayIcon" "$INSTDIR\HOP.exe,0"
   WriteRegStr HKCU "${REMOVE}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${REMOVE}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
