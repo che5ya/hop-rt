@@ -20,7 +20,7 @@ def archive(repo, tree, dest, prefix=""):
         with tarfile.open(fileobj=bundle) as tar:
             tar.extractall(dest, filter="data")
 
-def frontend(hop, rhwp, checkout):
+def frontend(hop, rhwp, checkout, run_tests=False):
     archive(hop, HOP, checkout)
     submodule = subprocess.check_output(["git", "-C", hop, "ls-tree", HOP, "third_party/rhwp"], text=True)
     if RHWP not in submodule:
@@ -37,15 +37,11 @@ def frontend(hop, rhwp, checkout):
     source.write_text("import { openLaunchDocument } from './rt-open-document';\n" +
                       text.replace(entry, "\ninitialize().then(() => openLaunchDocument(loadFile))"
                                           ".catch(error => { sbMessage().textContent = String(error); });"))
-    # Use rhwp's own PDF print command on the bundled Windows web runtime.
-    commands = studio / "src/command/commands/file.ts"
-    text = commands.read_text()
-    fallback = "alert(t('hop.status.pdfDesktopOnly'));\n        return;"
-    if text.count(fallback) != 1:
-        raise ValueError("Expected HOP's web PDF fallback")
-    commands.write_text(text.replace(fallback, "return upstream('file:print-to-pdf').execute(services);"))
+    subprocess.run(["git", "apply", ROOT/"studio/pdf-print.patch"], cwd=checkout, check=True)
     for args in [["install", "--frozen-lockfile"], ["--filter", "@golbin/hop-studio-host", "build"]]:
         subprocess.run(["corepack", "pnpm", *args], cwd=checkout, check=True)
+    if run_tests:
+        subprocess.run(["corepack", "pnpm", "--filter", "@golbin/hop-studio-host", "test"], cwd=checkout, check=True)
     return studio / "dist"
 
 def compile_host(site, work):
@@ -73,11 +69,12 @@ if __name__ == "__main__":
     parser.add_argument("--hop", type=Path, required=True, help="golbin/hop Git checkout containing v0.5.6")
     parser.add_argument("--rhwp", type=Path, required=True, help="edwardkim/rhwp Git checkout containing v0.9.1")
     parser.add_argument("--web-output", type=Path, help="Also copy the packaged editor assets here for browser testing")
+    parser.add_argument("--test", action="store_true", help="Run HOP's Studio unit tests before packaging")
     args = parser.parse_args()
     OUT.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
-        site = frontend(args.hop.resolve(), args.rhwp.resolve(), work/"hop")
+        site = frontend(args.hop.resolve(), args.rhwp.resolve(), work/"hop", args.test)
         if args.web_output:
             shutil.copytree(site, args.web_output)
         compile_host(site, work)

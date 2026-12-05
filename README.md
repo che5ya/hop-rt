@@ -23,10 +23,11 @@ Surface RT에서 golbin/HOP 0.5.6의 문서 편집기를 실행하기 위한 ARM
 
 ## 검증 범위
 
+- 원본 Studio의 테스트 스위트 25개 파일, 199개 검사가 통과했습니다. 웹 호스트에서 PDF 내보내기를 누를 때 rhwp의 인쇄 명령을 호출하는지 확인하도록 해당 검사도 이식했습니다.
 - 배포본과 동일한 Studio에서 표 도구로 2×2 표를 만들고 첫 셀에 한글을 입력해 굵게 적용했습니다. HWP 저장 후 다시 열기와 PDF 출력 대화상자 열기를 데스크톱 Chromium에서 확인했습니다.
 - ARMv7 가상 머신의 Linux용 V8에서 배포본의 rhwp Wasm으로 같은 문서를 읽고, 다른 셀도 편집해 HWP와 HWPX로 저장했습니다. 두 파일을 다시 읽어 표 크기, 셀 위치, 한글, 굵게 속성과 페이지 SVG 생성을 확인했습니다.
 - ARM32 Wine에서 두 EXE 설치 프로그램이 모두 종료 코드 0으로 완료됐습니다. 각각 설치된 HOP와 OS별 런타임 해시를 확인했고, RT 8.1용 설치 후 탐색기의 연결 명령도 확인했습니다. 두 EXE 모두 ARMNT/PE32 GUI이며 서명이 없습니다.
-- ARM32 Wine에서는 런타임의 GPU 프로세스 시작 오류로 기본 설정에서 편집 창 표시를 완료하지 못했습니다. Surface RT 8.1과 15035 실기기에서 이 릴리스의 창 표시, 터치, 한글 IME 조합, 대용량 문서, 실제 인쇄는 검증이 남아 있습니다. 앞선 Win32 미리보기의 실기기 결과는 이 릴리스와 별개입니다.
+- ARM32 Wine에서는 기본 설정의 GPU 프로세스 시작이 실패했습니다. 진단용 단일 프로세스 모드에서는 함께 배포한 Windows ARM32용 Venetium이 원본 HOP 시작 화면을 표시했습니다. [ARM32 Wine 진단 화면](docs/hop-studio-arm32-wine.png) Surface RT 8.1과 15035 실기기에서 이 릴리스의 창 표시, 터치, 한글 IME 조합, 대용량 문서, 실제 인쇄는 검증이 남아 있습니다. 앞선 Win32 미리보기의 실기기 결과는 이 릴리스와 별개입니다.
 
 ## 빌드
 
@@ -38,7 +39,7 @@ Linux x86_64에서 Python 3.12 이상, Git, curl, Node.js 24와 Corepack, ARM32 
 git clone --depth 1 --branch v0.5.6 https://github.com/golbin/hop.git /tmp/hop-src
 git clone --depth 1 --filter=blob:none --sparse --branch v0.9.1 https://github.com/edwardkim/rhwp.git /tmp/rhwp-src
 git -C /tmp/rhwp-src sparse-checkout set rhwp-studio rhwp-shared assets/fonts
-python3 studio/build.py --hop /tmp/hop-src --rhwp /tmp/rhwp-src
+python3 studio/build.py --hop /tmp/hop-src --rhwp /tmp/rhwp-src --test
 python3 studio/package.py --runtime-cache /tmp/venetium-cache
 ```
 

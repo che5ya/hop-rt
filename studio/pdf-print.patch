@@ -1,0 +1,47 @@
+--- a/apps/studio-host/src/command/commands/file.ts
++++ b/apps/studio-host/src/command/commands/file.ts
+@@ -208,8 +208,7 @@
+     async execute(services) {
+       const desktop = desktopBridge(services.wasm);
+       if (!desktop) {
+-        alert(t('hop.status.pdfDesktopOnly'));
+-        return;
++        return upstream('file:print-to-pdf').execute(services);
+       }
+ 
+       await runDesktopAction(services, t('hop.menu.exportPdf'), async () => {
+--- a/apps/studio-host/src/command/commands/file.test.ts
++++ b/apps/studio-host/src/command/commands/file.test.ts
+@@ -1,6 +1,7 @@
+ import { beforeEach, describe, expect, it, vi } from 'vitest';
+ import { fileCommands } from './file';
+ 
++const upstreamPdf = vi.hoisted(() => vi.fn());
+ const upstreamOpen = vi.hoisted(() => vi.fn());
+ const upstreamOpenRecent = vi.hoisted(() => vi.fn());
+ const upstreamSave = vi.hoisted(() => vi.fn());
+@@ -25,7 +26,7 @@
+     { id: 'file:print', label: 'Print', execute: vi.fn() },
+     { id: 'file:save-as-hwp', label: 'Save as HWP', execute: vi.fn() },
+     { id: 'file:save-as-hwpx', label: 'Save as HWPX', execute: vi.fn() },
+-    { id: 'file:print-to-pdf', label: 'Print to PDF', execute: vi.fn() },
++    { id: 'file:print-to-pdf', label: 'Print to PDF', execute: upstreamPdf },
+     { id: 'file:export-html', label: 'Export HTML', execute: vi.fn() },
+     { id: 'file:export-doc', label: 'Export Word', execute: vi.fn() },
+   ],
+@@ -162,10 +163,11 @@
+     );
+   });
+ 
+-  it('keeps PDF export desktop-only', async () => {
+-    await command('file:export-pdf').execute(services({ wasm: {} }) as never);
+-
+-    expect(globalThis.alert).toHaveBeenCalledWith('PDF 내보내기는 HOP 데스크톱 앱에서 지원합니다.');
++  it('uses rhwp PDF printing on the RT web host', async () => {
++    const context = services({ wasm: {} });
++    await command('file:export-pdf').execute(context as never);
++
++    expect(upstreamPdf).toHaveBeenCalledWith(context);
+   });
+ 
+   it('reports desktop PDF export failures', async () => {
