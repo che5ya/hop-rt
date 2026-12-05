@@ -1,0 +1,15 @@
+--- a/src/offset/local/windows.rs
++++ b/src/offset/local/windows.rs
+@@ -30,6 +30,12 @@
+     // `SystemTimeToTzSpecificLocalTime` is documented to do.
+     let tz_info = match TzInfo::for_year(utc.year()) {
+         Some(tz_info) => tz_info,
++        // A reduced Windows RT image may not have a historical time-zone
++        // database. The caller requires one UTC offset even in that case.
++        // UTC preserves the instant represented by the document's FILETIME.
++        #[cfg(target_arch = "arm")]
++        None => return MappedLocalTime::Single(FixedOffset::east_opt(0).unwrap()),
++        #[cfg(not(target_arch = "arm"))]
+         None => return MappedLocalTime::None,
+     };
+     let offset = match (tz_info.std_transition, tz_info.dst_transition) {

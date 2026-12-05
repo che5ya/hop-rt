@@ -1,0 +1,39 @@
+--- a/library/std/src/sys/personality/gcc.rs
++++ b/library/std/src/sys/personality/gcc.rs
+@@ -97,6 +97,7 @@
+     all(
+         target_arch = "arm",
+         not(target_vendor = "apple"),
++        not(windows),
+         not(target_os = "netbsd"),
+     ) => {
+         /// personality fn called by [ARM EHABI][armeabi-eh]
+@@ -250,7 +251,7 @@
+ 
+         cfg_select! {
+             any(
+-                all(windows, any(target_arch = "aarch64", target_arch = "x86_64"), target_env = "gnu"),
++                all(windows, any(target_arch = "arm", target_arch = "aarch64", target_arch = "x86_64"), target_env = "gnu"),
+                 target_os = "cygwin",
+             ) => {
+                 /// personality fn called by [Windows Structured Exception Handling][windows-eh]
+--- a/library/unwind/src/libunwind.rs
++++ b/library/unwind/src/libunwind.rs
+@@ -123,7 +123,7 @@
+ }
+ 
+ cfg_select! {
+-    any(target_vendor = "apple", target_os = "netbsd", not(target_arch = "arm")) => {
++    any(windows, target_vendor = "apple", target_os = "netbsd", not(target_arch = "arm")) => {
+         // Not ARM EHABI
+         //
+         // 32-bit ARM on iOS/tvOS/watchOS use either DWARF/Compact unwinding or
+@@ -296,7 +296,7 @@
+ 
+ cfg_select! {
+     any(
+-        all(windows, any(target_arch = "aarch64", target_arch = "x86_64"), target_env = "gnu"),
++        all(windows, any(target_arch = "arm", target_arch = "aarch64", target_arch = "x86_64"), target_env = "gnu"),
+         target_os = "cygwin",
+     ) => {
+         // We declare these as opaque types. This is fine since you just need to

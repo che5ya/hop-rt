@@ -1,0 +1,20 @@
+--- a/src/Windows/Win32/System/Memory/mod.rs
++++ b/src/Windows/Win32/System/Memory/mod.rs
+@@ -178,7 +178,7 @@
+ pub const LowMemoryResourceNotification: MEMORY_RESOURCE_NOTIFICATION_TYPE = 0i32;
+ pub const MEHC_PATROL_SCRUBBER_PRESENT: u32 = 1u32;
+ #[repr(C)]
+-#[cfg(target_arch = "x86")]
++#[cfg(any(target_arch = "x86", target_arch = "arm"))]
+ #[derive(Clone, Copy)]
+ pub struct MEMORY_BASIC_INFORMATION {
+     pub BaseAddress: *mut core::ffi::c_void,
+@@ -189,7 +189,7 @@
+     pub Protect: PAGE_PROTECTION_FLAGS,
+     pub Type: PAGE_TYPE,
+ }
+-#[cfg(target_arch = "x86")]
++#[cfg(any(target_arch = "x86", target_arch = "arm"))]
+ impl Default for MEMORY_BASIC_INFORMATION {
+     fn default() -> Self {
+         unsafe { core::mem::zeroed() }

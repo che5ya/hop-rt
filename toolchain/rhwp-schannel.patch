@@ -1,0 +1,46 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -113,10 +113,7 @@
+ 
+ [lib]
+ name = "rhwp"
+-crate-type = [
+-    "rlib",
+-    "cdylib",
+-]
++crate-type = ["rlib"]
+ path = "src/lib.rs"
+ 
+ [[bin]]
+@@ -403,8 +400,13 @@
+ version = "=0.13.0-rhwp.1"
+ package = "rhwp-svg2pdf"
+ 
+-[target.'cfg(not(target_arch = "wasm32"))'.dependencies.ureq]
++[target.'cfg(all(not(target_arch = "wasm32"), not(windows)))'.dependencies.ureq]
+ version = "3.3.0"
++
++[target.'cfg(windows)'.dependencies.ureq]
++version = "3.3.0"
++default-features = false
++features = ["native-tls-no-default", "gzip"]
+ 
+ [target.'cfg(not(target_arch = "wasm32"))'.dependencies.usvg]
+ version = "0.45"
+--- a/src/renderer/native_webfonts.rs
++++ b/src/renderer/native_webfonts.rs
+@@ -305,7 +305,13 @@
+             if std::env::var_os("RHWP_WEBFONT_OFFLINE").is_some_and(|value| value == "1") {
+                 return Err("오프라인 모드이며 검증된 캐시가 없습니다".into());
+             }
+-            let agent: ureq::Agent = ureq::Agent::config_builder()
++            let builder = ureq::Agent::config_builder();
++            #[cfg(windows)]
++            let builder = builder.tls_config(ureq::tls::TlsConfig::builder()
++                .provider(ureq::tls::TlsProvider::NativeTls)
++                .root_certs(ureq::tls::RootCerts::PlatformVerifier)
++                .build());
++            let agent: ureq::Agent = builder
+                 .timeout_global(Some(Duration::from_secs(15)))
+                 .max_redirects(0)
+                 .build()

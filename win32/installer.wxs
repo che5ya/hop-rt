@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="9B9520D2-02FD-4ABF-8B10-C29298AC5D9D" Name="HOP RT"
+           Language="1033" Version="0.1.0" Manufacturer="HOP RT"
+           UpgradeCode="AD8926F4-9359-4615-9E39-E9EFF42CE202">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"/>
+    <Media Id="1" Cabinet="payload.cab" EmbedCab="yes"/>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="INSTALLDIR" Name="HOP RT">
+          <Component Id="Editor" Guid="B9B3175A-BBFA-4D70-B084-3C3EE35C394B">
+            <File Id="HopExe" Name="HOP.exe" Source="HOP.exe"/>
+            <File Id="Notices" Name="LICENSES.txt" Source="LICENSES.txt"/>
+            <RegistryValue Root="HKCU" Key="Software\HOP RT" Name="Installed" Value="1" Type="integer" KeyPath="yes"/>
+            <RegistryValue Root="HKCU" Key="Software\Classes\HOPRT.Document" Value="HOP RT document" Type="string"/>
+            <RegistryValue Root="HKCU" Key="Software\Classes\HOPRT.Document\DefaultIcon" Value="[#HopExe],0" Type="string"/>
+            <RegistryValue Root="HKCU" Key="Software\Classes\HOPRT.Document\shell\open\command" Value="&quot;[#HopExe]&quot; &quot;%1&quot;" Type="string"/>
+            <RegistryValue Root="HKCU" Key="Software\Classes\.hwp\OpenWithProgids" Name="HOPRT.Document" Value="" Type="string"/>
+            <RegistryValue Root="HKCU" Key="Software\Classes\.hwpx\OpenWithProgids" Name="HOPRT.Document" Value="" Type="string"/>
+            <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="HOP RT" Target="[#HopExe]" WorkingDirectory="INSTALLDIR"/>
+          </Component>
+          <Directory Id="FONTSDIR" Name="fonts">
+            <Component Id="Fonts" Guid="A218C748-684C-46E2-BEC1-121AFEC82754">
+              <File Id="PdfFont" Name="NotoSansKR-Regular.ttf" Source="fonts/NotoSansKR-Regular.ttf"/>
+              <RegistryValue Root="HKCU" Key="Software\HOP RT" Name="FontsInstalled" Value="1" Type="integer" KeyPath="yes"/>
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder"/>
+    </Directory>
+    <Feature Id="App" Title="HOP RT" Level="1"><ComponentRef Id="Editor"/><ComponentRef Id="Fonts"/></Feature>
+  </Product>
+</Wix>
