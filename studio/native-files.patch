@@ -1,0 +1,77 @@
+--- a/apps/studio-host/src/main.ts
++++ b/apps/studio-host/src/main.ts
+@@ -563,33 +563,39 @@
+
+ let documentReplacementPending = false;
+
+-async function loadFile(file: File, options: { skipUnsavedGuard?: boolean } = {}): Promise<void> {
+-  if (documentReplacementPending) return;
++async function loadFile(
++  file: File | { name: string; data: Uint8Array },
++  options: { skipUnsavedGuard?: boolean; fileHandle?: typeof wasm.currentFileHandle } = {},
++): Promise<boolean> {
++  if (documentReplacementPending) return false;
+   documentReplacementPending = true;
+   const msg = sbMessage();
+   const previousMessage = msg.textContent;
+   try {
+-    if (!await canReplaceCurrentDocument(options.skipUnsavedGuard)) return;
++    if (!await canReplaceCurrentDocument(options.skipUnsavedGuard)) return false;
+
+     msg.textContent = t('hop.status.loadingFile');
+     const startTime = performance.now();
+-    const data = new Uint8Array(await file.arrayBuffer());
++    const data = file instanceof File ? new Uint8Array(await file.arrayBuffer()) : file.data;
+     const docInfo = await loadDocumentForOpen(wasm, data, file.name);
+     if (!docInfo) {
+       msg.textContent = previousMessage;
+-      return;
+-    }
++      return false;
++    }
++    if (options.fileHandle) wasm.currentFileHandle = options.fileHandle;
+     const elapsed = performance.now() - startTime;
+     await initializeDocument(
+       docInfo,
+       t('ui.sbMessage.filePagesTimed', { p1: file.name, p2: docInfo.pageCount, p3: elapsed.toFixed(1) }),
+     );
++    return true;
+   } catch (error) {
+     const errMsg = t('hop.status.fileLoadFailed', { error: String(error) });
+     msg.textContent = errMsg;
+     console.error('[main] 파일 로드 실패:', error);
+     // 모바일에서 상태 메시지가 숨겨질 수 있으므로 alert으로도 표시
+     if (window.innerWidth < 768) alert(errMsg);
++    return false;
+   } finally {
+     documentReplacementPending = false;
+   }
+@@ -620,6 +626,18 @@
+
+ // 커맨드에서 새 문서 생성 호출
+ eventBus.on('create-new-document', () => { createNewDocument(); });
++eventBus.on('open-document-bytes', async (payload) => {
++  const { bytes, fileName, fileHandle, skipUnsavedGuard, requestId } = payload as {
++    bytes: Uint8Array;
++    fileName: string;
++    fileHandle?: typeof wasm.currentFileHandle;
++    skipUnsavedGuard?: boolean;
++    requestId?: string;
++  };
++  const ok = await loadFile({ name: fileName, data: bytes }, { fileHandle, skipUnsavedGuard });
++  if (requestId) eventBus.emit('open-document-bytes:done', { requestId, ok });
++});
++
+ eventBus.on('desktop-document-loaded', (payload) => {
+   const p = payload as { docInfo: DocumentInfo; message: string };
+   initializeDocument(p.docInfo, p.message);
+--- a/third_party/rhwp/rhwp-studio/src/command/commands/file.ts
++++ b/third_party/rhwp/rhwp-studio/src/command/commands/file.ts
+@@ -212,6 +212,7 @@
+     });
+   } catch (error) {
+     if (isUserCancelError(error)) return 'cancelled';
++    if (error instanceof DOMException && error.name === 'WindowsFileError') throw error;
+     console.warn('[file:save] File System Access API 실패, 폴백:', error);
+     return { method: 'fallback', handle: null, fileName: suggestedName };
+   }

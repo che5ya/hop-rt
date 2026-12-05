@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
+#include "file-dialogs.h"
 
 /* The Thumb-2 V8 baseline compiler traps while laying out even a one-page
    HWP. The optimizing compiler renders and edits the same document. */
@@ -23,12 +24,12 @@ typedef struct {
 } Asset;
 #include "studio-assets.h"
 
-static char authority[32], document_route[64], document_name[4096];
+static char authority[32], document_route[64], document_name[4096], launch_file_key[33];
 static HANDLE document = INVALID_HANDLE_VALUE, slots;
 static DWORD document_size;
 static volatile LONG document_claimed;
 
-static BOOL send_all(SOCKET s, const char *data, int length) {
+BOOL send_all(SOCKET s, const char *data, int length) {
     while (length > 0) {
         int sent = send(s, data, min(length, 65536), 0);
         if (sent <= 0)
@@ -39,7 +40,7 @@ static BOOL send_all(SOCKET s, const char *data, int length) {
     return TRUE;
 }
 
-static BOOL headers(SOCKET s, const char *status, const char *type, DWORD size, const char *extra) {
+BOOL headers(SOCKET s, const char *status, const char *type, DWORD size, const char *extra) {
     char buf[5500];
     if (FAILED(StringCchPrintfA(
             buf, ARRAYSIZE(buf),
@@ -63,7 +64,8 @@ static void respond(SOCKET s) {
         if (strstr(buf, "\r\n\r\n"))
             break;
     }
-    if (!strstr(buf, "\r\n\r\n"))
+    const char *body = strstr(buf, "\r\n\r\n");
+    if (!body)
         return;
     char *method = buf, *path = strchr(buf, ' ');
     if (!path)
@@ -88,6 +90,11 @@ static void respond(SOCKET s) {
         }
         line = end;
     }
+    if (host && !strcmp(method, "POST") && !strncmp(path,"/rt-files/",10)) {
+        const char *fields = strstr(version,"\r\n") + 2;
+        serve_file_request(s,path+10,fields,body+2,body+4,(int)(buf+length-body-4),authority);
+        return;
+    }
     if (!host || (!head && strcmp(method, "GET"))) {
         headers(s, "403 Forbidden", "text/plain", 0, "");
         return;
@@ -95,7 +102,8 @@ static void respond(SOCKET s) {
     if (document != INVALID_HANDLE_VALUE && !strcmp(path, document_route) && !head &&
         !InterlockedCompareExchange(&document_claimed, 1, 0)) {
         char name_header[4200], chunk[32768];
-        StringCchPrintfA(name_header, ARRAYSIZE(name_header), "X-HOP-Filename: %s\r\n", document_name);
+        StringCchPrintfA(name_header, ARRAYSIZE(name_header), "X-HOP-Filename: %s\r\nX-HOP-File-Key: %s\r\n",
+                         document_name, launch_file_key);
         if (headers(s, "200 OK", "application/octet-stream", document_size, name_header)) {
             DWORD bytes;
             while (ReadFile(document, chunk, sizeof(chunk), &bytes, NULL) && bytes)
@@ -149,6 +157,7 @@ static BOOL open_document(const WCHAR *file) {
         !GetFileSizeEx(document, &size) || size.QuadPart > (128LL << 20))
         return FALSE;
     document_size = (DWORD)size.QuadPart;
+    remember_launch_path(file, launch_file_key);
     const WCHAR *base = file;
     for (const WCHAR *p = file; *p; ++p)
         if (*p == L'\\' || *p == L'/')
@@ -231,7 +240,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR args, int show) {
                                 L"--disable-background-mode --disable-venetium-update-check "
                                 HOP_WASM_OPTIONS
                                 L"--user-data-dir=\"%ls\\HOP Studio RT\\Profile-%u\" "
-                                L"--app=\"http://127.0.0.1:%u/%ls%ls\"",
+                                L"--app=\"http://127.0.0.1:%u/?rt=1%ls%ls\"",
                                 exe, local, port, port, *token ? L"#open=" : L"", token)))
         return 1;
     STARTUPINFOW startup = {.cb = sizeof(startup)};

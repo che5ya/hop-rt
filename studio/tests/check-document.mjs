@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [modulePath, wasmPath, documentPath] = process.argv.slice(2);
+const [modulePath, wasmPath, documentPath, expectedSecondCell] = process.argv.slice(2);
 const { initSync, HwpDocument } = await import(pathToFileURL(path.resolve(modulePath)));
 initSync({ module: fs.readFileSync(wasmPath) });
 
@@ -27,6 +27,11 @@ function check(document) {
 
 const document = new HwpDocument(fs.readFileSync(documentPath));
 const cell = check(document);
+if (expectedSecondCell) {
+  const saved = JSON.parse(document.searchAllText(expectedSecondCell, true, true));
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].cellContext.cellIdx, 1);
+}
 document.insertTextInCell(...cell, 1, 0, 0, '두 번째 셀');
 for (const [format, bytes] of [['HWP', document.exportHwp()], ['HWPX', document.exportHwpx()]]) {
   const reopened = new HwpDocument(bytes);

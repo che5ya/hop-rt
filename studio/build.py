@@ -34,10 +34,14 @@ def frontend(hop, rhwp, checkout, run_tests=False):
     if text.count(entry) != 1:
         raise ValueError("Expected HOP's Studio initialization entry")
     shutil.copy2(ROOT / "studio/open-document.ts", source.with_name("rt-open-document.ts"))
-    source.write_text("import { openLaunchDocument } from './rt-open-document';\n" +
+    shutil.copy2(ROOT / "studio/file-pickers.ts", source.with_name("rt-file-pickers.ts"))
+    source.write_text("import { installWindowsFilePickers } from './rt-file-pickers';\n"
+                      "installWindowsFilePickers();\n"
+                      "import { openLaunchDocument } from './rt-open-document';\n" +
                       text.replace(entry, "\ninitialize().then(() => openLaunchDocument(loadFile))"
                                           ".catch(error => { sbMessage().textContent = String(error); });"))
     subprocess.run(["git", "apply", ROOT/"studio/pdf-print.patch"], cwd=checkout, check=True)
+    subprocess.run(["git", "apply", ROOT/"studio/native-files.patch"], cwd=checkout, check=True)
     for args in [["install", "--frozen-lockfile"], ["--filter", "@golbin/hop-studio-host", "build"]]:
         subprocess.run(["corepack", "pnpm", *args], cwd=checkout, check=True)
     if run_tests:
@@ -60,7 +64,7 @@ def compile_host(site, work):
     compiler = ["armv7-w64-mingw32-clang", "-std=c11", "-Wall", "-Wextra", "-Werror", "-Os",
                     "-municode", "-mwindows", "-D_WIN32_WINNT=0x0603", "-I", work,
                     "-Wl,--major-os-version,6,--minor-os-version,3,--major-subsystem-version,6,--minor-subsystem-version,3",
-                    ROOT/"studio/launcher.c", work/"studio.o", "-lws2_32", "-lshell32", "-lole32",
+                    ROOT/"studio/launcher.c", ROOT/"studio/file-dialogs.c", work/"studio.o", "-lcomdlg32", "-lws2_32", "-lshell32", "-lole32",
                     "-s"]
     for name, flags in [("HOP.exe", []), ("HOP-thumb2.exe", ["-DHOP_THUMB2_RUNTIME"])]:
         subprocess.run([*compiler, *flags, "-o", OUT/name], check=True)
