@@ -1,4 +1,5 @@
 """Compile NSIS 3.11's Unicode installer runtime for Windows ARMNT."""
+import argparse
 import hashlib
 import os
 from pathlib import Path
@@ -9,6 +10,12 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--script", type=Path)
+parser.add_argument("--shortcut-target", default=r"%LOCALAPPDATA%\Programs\HOP RT\HOP.exe")
+parser.add_argument("--define", action="append", default=[])
+args = parser.parse_args()
 
 root = Path(__file__).resolve().parents[1]
 work = Path(os.environ.get("CARGO_TARGET_DIR", root / "target")).resolve() / "nsis-arm"
@@ -80,12 +87,13 @@ subprocess.run([sys.executable, root / "scripts/nsis-relocations.py", stub], che
 # MS-SHLLINK environment-target link for trimmed systems that lack the
 # ShellLink COM class. Normally Windows creates the Start menu link itself.
 link = work / "start-menu.lnk"
-target = r"%LOCALAPPDATA%\Programs\HOP RT\HOP.exe"
+target = args.shortcut_target
 header = struct.pack("<I16sIIQQQIiIHHII", 76,
                      uuid.UUID("00021401-0000-0000-c000-000000000046").bytes_le,
                      0x02000280, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0)
 environment = struct.pack("<II260s520sI", 0x314, 0xa0000001,
                           target.encode("ascii"), target.encode("utf-16le"), 0)
 link.write_bytes(header + environment)
-subprocess.run(["makensis", "-V2", "-NOCONFIG", f"-DLINK_TEMPLATE={link}", root / "win32/setup.nsi"],
+subprocess.run(["makensis", "-V2", "-NOCONFIG", f"-DLINK_TEMPLATE={link}",
+                *["-D" + item for item in args.define], args.script or root / "win32/setup.nsi"],
                env=dict(os.environ, NSISDIR=str(data)), check=True)

@@ -1,55 +1,55 @@
-# HOP RT
+# HOP Studio RT
 
-Windows RT 8.1과 Windows 10 IoT Enterprise ARM32 빌드 15035를 대상으로 개발 중인 HOP 데스크톱 포트입니다. Golbin의 HOP 0.5.6에서 사용한 rhwp 0.9.1, PDF 어댑터, 글꼴 처리 코드와 아이콘을 사용합니다. Windows 호스트와 편집 화면은 Win32로 구현했습니다.
+Surface RT에서 golbin/HOP 0.5.6의 문서 편집기를 실행하기 위한 ARM32 데스크톱 포트입니다. 원본 Studio의 메뉴, 도구 모음, 문서 페이지, 표 편집, 글자·문단 서식 코드를 그대로 빌드합니다. HOP가 지정한 rhwp 0.9.1과 함께 배포합니다. [HOP 소스](https://github.com/golbin/hop/tree/v0.5.6) · [rhwp 소스](https://github.com/edwardkim/rhwp/tree/v0.9.1)
 
-## 설치와 실행
+## 설치
 
-[ARM32 설치 EXE 다운로드](https://github.com/che5ya/hop-rt/releases/download/v0.1.0-preview.1/HOP-RT-arm32-Setup.exe) · [포터블 ZIP](https://github.com/che5ya/hop-rt/releases/download/v0.1.0-preview.1/HOP-RT-arm32-portable.zip) · [릴리스와 검증 범위](https://github.com/che5ya/hop-rt/releases/tag/v0.1.0-preview.1)
+| 설치된 운영 체제 | 서명 없는 ARM32 설치 프로그램 |
+| --- | --- |
+| Surface RT · Windows RT 8.1 | [Windows RT 8.1용 EXE 다운로드](https://github.com/che5ya/hop-rt/releases/download/v0.5.6-rt.1/HOP-Studio-0.5.6-windows-rt81-arm32-Setup.exe) |
+| Windows 10 IoT Enterprise ARM32 빌드 15035 | [Windows 10 빌드 15035용 EXE 다운로드](https://github.com/che5ya/hop-rt/releases/download/v0.5.6-rt.1/HOP-Studio-0.5.6-windows-15035-arm32-Setup.exe) |
 
-- Surface RT에서는 `dist/HOP-RT-arm32-Setup.exe`를 실행합니다. 이 ARM32 설치 프로그램은 현재 사용자의 `%LOCALAPPDATA%\Programs\HOP RT`에 파일을 설치합니다. 시작 메뉴의 **HOP RT (ARM32)**에서 열 수 있고 제어판의 프로그램 목록에서 제거할 수 있습니다.
-- MSI가 필요한 경우 `dist/HOP-RT-arm32.msi`도 제공합니다. ARM 패키지 속성과 압축을 푼 파일이 EXE 배포본과 일치하는지 검사했습니다. ARM32 Wine의 Windows Installer는 이 MSI를 플랫폼 오류 1633으로 거부했습니다. 두 대상 OS의 Windows Installer에서 설치 검증이 남아 있습니다.
-- 포터블 배포본 `dist/HOP-RT-arm32-portable.zip`은 압축을 풀고 `HOP.exe`를 실행합니다. 함께 배포한 `fonts` 폴더를 실행 파일 옆에 둡니다.
-- 설치 프로그램과 포터블 실행 파일은 모두 서명되지 않았습니다. 실행에는 해당 기기에서 일반 ARM32 데스크톱 앱을 허용하는 환경이 필요합니다.
+각 설치 파일은 약 180 MiB이며 현재 사용자의 계정에 설치됩니다. 서명 없는 ARM32 데스크톱 앱을 실행할 수 있는 기기가 필요합니다. 설치 후 **시작 → HOP Studio RT**를 선택하세요. 앞선 Win32 미리보기와 함께 설치할 수 있습니다. [릴리스 설명과 체크섬](https://github.com/che5ya/hop-rt/releases/tag/v0.5.6-rt.1)
 
-## 문서 작업
+**문서 열기**로 HWP/HWPX 파일을 열거나 **새 문서**를 선택하면 페이지 위에서 바로 편집할 수 있습니다. 아래는 이번 설치 파일에 담은 Studio에서 표를 넣고 굵게 서식을 적용한 뒤 저장한 HWP를 다시 연 화면입니다. Linux 데스크톱 Chromium에서 촬영했습니다.
 
-파일 메뉴, 탐색기 또는 끌어놓기로 문서를 엽니다. 왼쪽 페이지에서 편집할 위치를 누르거나 오른쪽 목록에서 구역, 문단, 표 셀을 선택한 뒤 입력합니다. **문단 편집 적용**을 누르면 미리보기에 반영됩니다. 저장, 페이지 전환, PDF 출력, 인쇄 시에도 입력한 내용을 적용합니다. 저장 전에 닫으면 변경 내용 처리 방법을 묻습니다.
+![HOP의 도구 모음 아래 문서 페이지에서 편집한 2행 2열 표](docs/hop-studio-editing.png)
 
-HWP/HWPX 읽기·쓰기, 암호 문서 열기 및 보호 유지, 실행 취소·다시 실행, 문서 찾기·모두 바꾸기, 글꼴·크기·색 변경, 최근 글자색, 표와 그림 삽입, 중첩 표 셀 본문 편집, 최근 문서, 새 창, 1·2·4쪽 보기, 확대 및 축소를 구현했습니다. 암호화 문서를 PDF로 내보내면 일반 PDF가 생성됩니다. 도움말의 **문서 엔진 자체 검사**는 임시 문서를 메모리에서 만들고 두 형식의 저장·읽기, 표 셀 내용, 페이지 렌더링, 검색 가능한 PDF 출력, 수식·도형·메모의 저장과 수정을 확인합니다.
+## 원본 코드와 RT 실행 방식
 
-삽입 메뉴의 **수식 · 도형 · 메모**에서 현재 본문 문단의 한글 수식 스크립트를 입력·수정하고, 선·타원·사각형을 추가하거나 도형 크기를 바꿀 수 있습니다. 문서의 메모를 읽거나 수정하고, 본문 또는 표 셀에서 선택한 글에 새 메모를 붙일 수 있습니다.
+원본 Windows HOP는 Tauri 2와 WebView2를 사용합니다. RT 포트는 ARM32 Win32 호스트와 Venetium 1.4를 묶어 Studio를 독립 창에서 구동합니다. Windows RT 8.1 설치본에는 Thumb-2 런타임을, Windows 10 설치본에는 15035용 런타임을 담았습니다. 편집기와 엔진, 아이콘, 웹 글꼴은 로컬에 설치되며 문서 작업을 위해 외부 사이트에 접속할 필요가 없습니다. [Venetium의 대상 OS와 릴리스](https://github.com/hamed7ir/venetium/releases/tag/v1.4)
 
-원본 Studio의 리본, 페이지 위 직접 편집, 수식 기호 팔레트, 도형 회전·그룹화, 메모 답글, 인쇄 미리보기 전체 옵션과 자동 업데이트는 아직 이식되지 않았습니다. 실제 RT 빌드별 호환성은 장치에서 설치, 한글 IME 조합, 프린터 드라이버, 복잡한 문서의 레이아웃까지 확인해야 합니다.
+이 포트는 HOP에 이미 있는 WebAssembly 엔진 연결을 사용합니다. 탐색기에서 넘긴 HWP/HWPX는 같은 Studio의 문서 열기 함수에 연결됩니다. **파일 → PDF로 내보내기**는 원본 rhwp의 PDF 인쇄 대화상자를 사용하며 출력 대상에서 **PDF로 저장**을 선택합니다. 파일 선택·저장과 최근 문서는 Studio의 웹 런타임 경로를 사용합니다. HOP의 Tauri 자동 업데이트는 지원하지 않습니다.
 
-## Linux에서 빌드
+## 검증 범위
 
-Python 3.12 이상, Bash, curl, GNU patch, Rust **1.93.1**과 **rust-src**, LLVM-MinGW **20261202 msvcrt**의 Linux x86_64 도구, **wixl**, **msitools**, **NSIS 3.11**가 필요합니다. Ubuntu/Debian의 기본 x86/x64 MinGW에는 ARM32 컴파일러가 없습니다. 아래 명령은 저장소 루트에서 실행합니다.
+- 배포본과 동일한 Studio에서 표 도구로 2×2 표를 만들고 첫 셀에 한글을 입력해 굵게 적용했습니다. HWP 저장 후 다시 열기와 PDF 출력 대화상자 열기를 데스크톱 Chromium에서 확인했습니다.
+- ARMv7 가상 머신의 Linux용 V8에서 배포본의 rhwp Wasm으로 같은 문서를 읽고, 다른 셀도 편집해 HWP와 HWPX로 저장했습니다. 두 파일을 다시 읽어 표 크기, 셀 위치, 한글, 굵게 속성과 페이지 SVG 생성을 확인했습니다.
+- ARM32 Wine에서 RT 8.1용 EXE의 설치 종료 코드 0, 설치된 HOP와 런타임, 탐색기 연결 명령을 확인했습니다. 두 설치 프로그램 모두 ARMNT/PE32 GUI이며 서명이 없습니다.
+- Surface RT 8.1과 15035 실기기에서 이 릴리스의 창 표시, 터치, 한글 IME 조합, 대용량 문서, 실제 인쇄는 검증이 남아 있습니다. 앞선 Win32 미리보기의 실기기 결과는 이 릴리스와 별개입니다.
 
-```sh
-rustup toolchain install 1.93.1 --profile minimal --component rust-src
-export RUSTUP_TOOLCHAIN=1.93.1
-export PATH="/path/to/llvm-mingw-20261202-msvcrt-ubuntu-22.04-x86_64/bin:$PATH"
-./scripts/build.sh
-```
+## 빌드
 
-제공된 Debian 13 x86_64 클라우드에서는 `./scripts/setup-cloud.sh`를 실행하고 `source /workspace/.hop-rt-tools/activate`로 도구를 활성화할 수 있습니다.
-
-검증한 LLVM-MinGW Linux x86_64 아카이브의 SHA-256은 `f3dc5a5eae99d9f4db82caba3905ff2212e1d04d39f84a0c5ce0447608b20917`입니다. [LLVM-MinGW 도구 체인](https://github.com/mstorsjo/llvm-mingw/releases/tag/20261202)
-
-빌드는 고정된 소스 아카이브의 체크섬을 확인하고 `target/` 아래에 준비합니다. Windows의 온라인 글꼴 요청에는 시스템 SChannel을 사용합니다. ARM PE의 예외 처리 ABI, 32비트 메모리 구조체, 컴파일러 내장 함수 연결에 필요한 조정은 `toolchain/` 및 `scripts/`에 있습니다. 원본 Rust 설치와 시스템 폰트 디렉터리를 수정할 필요는 없습니다.
-
-## 검증 명령
+Linux x86_64에서 Python 3.12 이상, Git, curl, Node.js 24와 Corepack, ARM32 지원 LLVM-MinGW(msvcrt), NSIS 3.11을 사용합니다. 이 저장소의 Debian 13 설정 스크립트가 교차 컴파일러와 NSIS를 설치합니다.
 
 ```sh
-python3 scripts/prepare-engine.py
-cargo test --release --locked
-./scripts/test-fixtures.sh
+./scripts/setup-cloud.sh
+. /workspace/.hop-rt-tools/activate
+git clone --depth 1 --branch v0.5.6 https://github.com/golbin/hop.git /tmp/hop-src
+git clone --depth 1 --filter=blob:none --sparse --branch v0.9.1 https://github.com/edwardkim/rhwp.git /tmp/rhwp-src
+git -C /tmp/rhwp-src sparse-checkout set rhwp-studio rhwp-shared assets/fonts
+python3 studio/build.py --hop /tmp/hop-src --rhwp /tmp/rhwp-src
+python3 studio/package.py --runtime-cache /tmp/venetium-cache
 ```
 
-실행 파일과 같은 폴더에서 `HOP.exe --self-test`를 실행할 수 있습니다. 자동 검사 시 프로세스 종료 코드 0은 성공입니다. GUI에서는 도움말 메뉴가 결과를 대화상자로 표시합니다. `tests/desktop-smoke.c`는 빈 HWP의 복사본을 열어 한글과 보조 평면 문자를 입력하고, Ctrl+S로 저장한 뒤 재실행해 내용과 Ctrl+F의 한글 선택 범위를 확인하는 Win32 테스트입니다.
+빌드가 HOP 커밋과 그 커밋의 rhwp 하위 모듈 버전을 확인합니다. 원본의 잠금 파일로 Studio를 빌드하고 런타임 ZIP의 SHA-256을 확인한 뒤 `dist/studio/`에 두 설치 파일과 `SHA256SUMS`를 생성합니다.
 
-Surface RT에서 처음 실행할 때는 **도움말 → 문서 엔진 자체 검사**로 엔진을 확인할 수 있습니다. 이어서 평소 사용하는 문서의 복사본을 열고 표 셀에 한글을 입력해 저장한 뒤 다시 열면 해당 기기의 입력기와 문서 레이아웃도 확인할 수 있습니다.
+브라우저 편집 검사를 재현하려면 빌드에 `--web-output /tmp/hop-test-site`를 추가합니다. 새 디렉터리에 복사된 자산을 `python3 -m http.server 18776 --bind 127.0.0.1 --directory /tmp/hop-test-site`로 제공한 뒤, Playwright와 Chromium이 설치된 환경에서 다음을 실행합니다.
 
-Linux에서 일반 HWP/HWPX와 암호로 보호한 두 문서를 읽고, 저장 후 다시 여는 검사를 수행했습니다. 24쪽 암호 HWPX 예제의 첫 쪽에서는 도형이 본문 하단을 약 11픽셀 넘는 엔진 경고가 보고됐습니다. ARM32 Wine에서 한글 본문과 표의 화면 렌더링, PDF 본문 텍스트 추출, 편집 창에서 한글 입력과 Ctrl+S 후 재열기를 확인했습니다. 글리프가 없는 문자나 컬러 이모지는 설치된 글꼴에 따라 PDF 검색 결과가 달라질 수 있습니다.
+```sh
+CHROMIUM=/usr/bin/chromium node studio/tests/edit.cjs http://127.0.0.1:18776 /tmp/roundtrip.hwp
+core=/tmp/hop-src/apps/studio-host/vendor/rhwp-core
+node studio/tests/check-document.mjs "$core/rhwp.js" "$core/rhwp_bg.wasm" /tmp/roundtrip.hwp
+```
 
-[원본 HOP](https://github.com/golbin/hop/tree/17dcacfae0a01e5b8ce16b035c2fa9cbc4971d89) · [rhwp 엔진](https://github.com/edwardkim/rhwp/tree/981ce66b4183b13c1a3b5907e04a8969c8c42034)
+이전 `v0.1.0-preview.1`의 Win32 문단 편집기와 해당 버전의 빌드·시험 기록은 별도 문서에 있습니다. [이전 배포본 문서](docs/legacy-win32.md)
