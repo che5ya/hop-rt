@@ -11,15 +11,15 @@ Surface RT에서 golbin/HOP 0.5.6의 문서 편집기를 실행하기 위한 ARM
 
 각 설치 파일은 약 180 MiB이며 현재 사용자의 계정에 설치됩니다. 서명 없는 ARM32 데스크톱 앱을 실행할 수 있는 기기가 필요합니다. 설치 후 **시작 → HOP Studio RT**를 선택하세요. 사진 속 **HOP RT** 미리보기와 함께 설치할 수 있습니다. **HOP Studio RT rt.1**을 이미 설치한 경우에만 제어판에서 해당 버전을 제거한 뒤 rt.2를 설치하세요. [릴리스 설명과 체크섬](https://github.com/che5ya/hop-rt/releases/tag/v0.5.6-rt.2)
 
-**문서 열기**로 HWP/HWPX 파일을 열거나 **새 문서**를 선택하면 페이지 위에서 바로 편집할 수 있습니다. 아래는 이번 설치 파일에 담은 Studio에서 표를 넣고 굵게 서식을 적용한 뒤 저장한 HWP를 다시 연 화면입니다. Linux 데스크톱 Chromium에서 촬영했습니다.
+**문서 열기**로 HWP/HWPX 파일을 열거나 **새 문서**를 선택하면 페이지 위에서 바로 편집할 수 있습니다. 아래는 RT 8.1용 HOP가 2×2 표가 있는 HWP를 열고 두 번째 셀에 한글을 입력한 화면입니다. 첫 번째 셀에는 앞서 저장한 굵게 서식이 남아 있습니다. Windows ARM32용 실행 파일을 ARM32 Wine 진단 모드에서 실행해 촬영했습니다.
 
-![HOP의 도구 모음 아래 문서 페이지에서 편집한 2행 2열 표](docs/hop-studio-editing.png)
+![RT 8.1용 HOP에서 한글을 입력한 두 셀과 원본 서식 도구 모음](docs/hop-studio-rt81-table.png)
 
 ## 원본 코드와 RT 실행 방식
 
 원본 Windows HOP는 Tauri 2와 WebView2를 사용합니다. RT 포트는 ARM32 Win32 호스트와 Venetium 1.4를 묶어 Studio를 독립 창에서 구동합니다. Windows RT 8.1 설치본에는 Thumb-2 런타임을, Windows 10 설치본에는 15035용 런타임을 담았습니다. 편집기와 엔진, 아이콘, 웹 글꼴은 로컬에 설치되며 문서 작업을 위해 외부 사이트에 접속할 필요가 없습니다. [Venetium의 대상 OS와 릴리스](https://github.com/hamed7ir/venetium/releases/tag/v1.4)
 
-이 포트는 HOP에 이미 있는 WebAssembly 엔진 연결을 사용합니다. 탐색기에서 넘긴 HWP/HWPX는 같은 Studio의 문서 열기 함수에 연결됩니다. **파일 → PDF로 내보내기**는 원본 rhwp의 PDF 인쇄 대화상자를 사용하며 출력 대상에서 **PDF로 저장**을 선택합니다. 파일 선택·저장과 최근 문서는 Studio의 웹 런타임 경로를 사용합니다. HOP의 Tauri 자동 업데이트는 지원하지 않습니다.
+이 포트는 HOP에 이미 있는 WebAssembly 엔진 연결을 사용합니다. 탐색기에서 넘긴 HWP/HWPX는 같은 Studio의 문서 열기 함수에 연결됩니다. **파일 → PDF로 내보내기**는 원본 rhwp의 PDF 인쇄 대화상자를 사용하며 출력 대상에서 **PDF로 저장**을 선택합니다. 파일 선택·저장은 Studio의 웹 런타임 경로를 사용합니다. 시작 화면의 최근 문서 목록은 Tauri 전용이라 비어 있습니다. HOP의 Tauri 자동 업데이트는 지원하지 않습니다.
 
 ## 검증 범위
 
